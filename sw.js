@@ -1,5 +1,5 @@
-﻿const cacheName='mosaico-navidad-201'
-const assets=['./','icon.svg','app.webmanifest',...Array.from({length:6},(_,i)=>'art'+i+'.jpg')]
+﻿const cacheName='mosaico-navidad-210'
+const assets=['./','navidad.js','icon.svg','app.webmanifest',...Array.from({length:6},(_,i)=>'art'+i+'.jpg')]
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',e=>{
