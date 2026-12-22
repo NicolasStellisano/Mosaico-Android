@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mosaico</title><meta name="theme-color" content="#102e30"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(ellipse at top,#214e49,#102e30 65%);color:#fff9ea;font:16px system-ui;min-height:100svh}
+main{width:min(100%,510px);margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 18px)}
+header,section,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+button,label,a{font:600 1rem system-ui;border:none;color:inherit;background:#ffffff12;border-radius:16px;min-height:47px;display:flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;padding:0 14px;touch-action:manipulation;text-decoration:none}
+button:active,label:active{background:#ffffff30}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+strong{font: bold 26px Georgia;letter-spacing:-1px;display:flex;gap:10px;align-items:center}
+#stars{color:#ffcb78;background:#102e30;border-radius:26px;padding:9px 15px;display:flex;gap:7px;font-weight:bold}
+#stars svg{fill:currentColor}
+section{margin:clamp(16px,4svh,38px) 0 17px}
+small{font-size:.81rem;font-weight:700;color:#a2e1cc;letter-spacing:1.6px}
+h1,h2{margin:4px 0 0;font:normal clamp(26px,7vw,34px) Georgia}
+#ref{width:66px;height:66px;border:2px solid #fff9ea99;background-size:cover;box-shadow:0 5px 10px #0003;position:relative}
+#ref svg{position:absolute;bottom:-6px;right:-6px;background:#fff9ea;color:#153534;border-radius:50%;padding:4px;width:25px;height:25px}
+#board{display:grid;aspect-ratio:1;width:min(100%,54svh);margin:auto;gap:4px;padding:5px;background:#082222;border-radius:20px;box-shadow:0 12px 35px #041b1c80,0 0 0 1px #fff2;touch-action:none;user-select:none;-webkit-user-select:none}
+#board button{border-radius:8px;min-height:0;padding:0;box-shadow:inset 0 0 0 1px #fff3;transition:transform .14s}
+#board .pick{outline:3px solid #fff3a8;transform:scale(.94);z-index:1}
+#board.done{gap:0;overflow:hidden}#board.done button{border-radius:0;box-shadow:none}
+.row{margin:16px 0;color:#d4e8df;font-size:.9rem}
+#meter{height:6px;border-radius:8px;background:#ffffff24;flex:1;overflow:hidden}
+#fill{background:#9fe6c8;height:100%;transition:width .3s}
+p{text-align:center;line-height:1.45;color:#cee1db;margin:18px 0}
+nav>*{flex:1}
+.primary{background:#b5f2d4;color:#10362f;font-weight:750;min-height:54px;width:100%;margin-top:12px}
+.primary:active{background:#8bdab6}
+dialog{width:min(91%,410px);background:#183e3d;color:inherit;border:1px solid #ffffff30;border-radius:24px;text-align:center;padding:22px}
+dialog::backdrop{background:#021517cc}
+dialog button,dialog a{width:100%;margin-top:12px}
+#preview{width:100%;border-radius:16px;margin-top:15px}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button:disabled{opacity:.4}
+#note{font-size:.9rem;min-height:22px}
+@media(max-height:700px){main{padding-top:9px}section,.row,p{margin:10px 0}#ref{width:50px;height:50px}#board{width:min(100%,49svh)}}
+</style></head><body>
+<main>
+<header><strong><svg viewBox="0 0 24 24" style="fill:#adebd3;stroke:none;width:27px;height:27px"><path d="M1 2h9v9H1zm0 11h9v9H1zm11 0h9v9h-9z"/><path fill="#ffc27b" d="M14 0l9 2-2 9-9-2z"/></svg>Mosaico</strong>
+<div id="stars" aria-label="Estrellas"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1z"/></svg><span id="score"></span></div></header>
+<section><div><small id="level"></small><h1 id="name"></h1></div><button id="ref" aria-label="Ver imagen completa"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></section>
+<div id="board"></div>
+<div class="row"><span id="progress"></span><div id="meter"><div id="fill"></div></div><span id="moves"></span></div>
+<p id="note" aria-live="polite">Toca dos piezas o arrastra una sobre otra.</p>
+<nav><button id="menu"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>Niveles</button><button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></svg>Pista</button></nav>
+<button id="photo" class="primary"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 3 5-6 6 6"/></svg>Elegir foto de la galería</button>
+<input type="file" accept="image/*" hidden id="file">
+</main><dialog id="modal"><div id="body"></div><button id="close">Volver al juego</button></dialog>
+<script>
+const $=id=>document.getElementById(id), board=$('board'),modal=$('modal')
+const embedded=''
+const names=['Bahía de coral','Lago de jade','Cielo de lilas','Costa dorada','Isla azul','Puerto rosa','Sol de cobre','Mar de menta','Última luz']
+function art(l){
+ const c=document.createElement('canvas');c.width=c.height=900
+ const g=c.getContext('2d')
+ const grad=(y,h,...colors)=>{let a=g.createLinearGradient(0,y,0,h);colors.forEach((v,i)=>a.addColorStop(i/(colors.length-1),v));g.fillStyle=a;g.fillRect(0,y,900,h-y)}
+ const shape=(color,...p)=>{g.fillStyle=color;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()}
+ const dot=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ let seed=l+37,rand=()=> (seed=seed*16807%2147483647)/2147483647
+ grad(0,510,'#db545c','#ff9f62','#ffdf99')
+ let x=575-75*(l%5)
+ dot(x,291,145,'#ffdf882f');dot(x,291,115,'#fff1be')
+ for(let i=0;i<22;i++){let a=rand()*900,b=rand()*330;shape('#fff2bb55',a-130,b,a,b-9,a+75,b)}
+ for(let i=0;i<3;i++){let p=[0,510];for(let j=0;j<=10;j++)p.push(j*90,455-(3-i)*(rand()*72+Math.abs(j-5)*5));shape(['#cb6663','#8d5260','#493958'][i],...p,900,510)}
+ grad(505,900,'#ffb46d','#cf5862','#393453')
+ for(let i=0;i<360;i++){let a=rand()*900,b=505+rand()*395;g.fillStyle=Math.abs(a-x)<rand()*155?'#ffe699aa':'#772f5044';g.fillRect(a,b,rand()*67+3,rand()*5+1)}
+ shape('#202c42',0,560,157,579,260,628,400,663,523,754,900,850,900,900,0,900)
+ shape('#3e3549',0,573,193,605,109,634,364,690,178,725,0,691)
+ g.save();g.translate(181,315)
+ shape('#ffe4ad',-27,0,27,0,52,278,-51,278)
+ shape('#c64440',-32,55,32,55,36,110,-36,110);shape('#c64440',-42,167,42,167,47,222,-47,222)
+ shape('#48294055',0,0,27,0,52,278,0,278)
+ g.fillStyle='#20283c';g.fillRect(-44,-8,88,14);g.fillRect(-27,-56,54,50);g.fillRect(-4,-100,8,30);g.fillRect(-9,236,18,42)
+ shape('#242a3d',-43,-56,0,-91,43,-56);g.fillStyle='#ffe699';g.fillRect(-18,-45,36,30);g.restore()
+ g.save();g.translate(694,667);shape('#24283d',-66,0,68,0,48,20,-43,20);shape('#fff1c4',-60,-9,0,-150,0,-9);shape('#ffb65f',9,-104,58,-9,9,-9);g.restore()
+ for(let i=0;i<7;i++){let a=290+rand()*530,b=52+rand()*170;shape('#472742',a-18,b,a,b+5,a+16,b-5,a,b+11)}
+ for(let i=0;i<95;i++){let a=rand()*900,b=865-rand()*125+Math.sin(a/200)*50;shape('#142538',a-24,900,a+(rand()-.5)*145,b,a+22,900);if(i%3===0)dot(a,b,rand()*9+3,'#fd935a')}
+ let d=g.getImageData(0,0,900,900);for(let i=0;i<d.data.length;i+=4){let v=rand()*15-7;for(let j=0;j<3;j++)d.data[i+j]+=v}g.putImageData(d,0,0)
+ const out=c.cloneNode(),ctx=out.getContext('2d');if(l%2){ctx.translate(900,0);ctx.scale(-1,1)}ctx.filter='hue-rotate('+[0,115,275,24,180,330,12,145,241][l]+'deg)';ctx.drawImage(c,0,0);return out.toDataURL('image/jpeg',.9)
+}
+let wins=0
+try{wins=Math.min(9,Number(localStorage.mosaicoWins)||0)}catch{}
+let l,n,img,photo=embedded,order,selected,moves,down
+function openPanel(html){$('body').innerHTML=html;modal.showModal()}
+$('close').onclick=()=>modal.close()
+function start(i){
+ modal.close();l=i;n=2+Math.floor(i/3);moves=0;selected=down=null
+ img=photo||art(i);$('ref').style.backgroundImage='url('+img+')'
+ $('level').textContent='NIVEL '+(i+1)+' / 9   ·   '+n+' × '+n
+ $('name').textContent=photo?'Tu fotografía':names[i]
+ $('note').textContent='Toca dos piezas o arrastra una sobre otra.'
+ board.className='';board.style.gridTemplateColumns='repeat('+n+',1fr)'
+ order=Array.from({length:n*n},(_,i)=>i)
+ for(let k=order.length-1;k>0;k--){let j=Math.floor(Math.random()*k);[order[k],order[j]]=[order[j],order[k]]}
+ board.replaceChildren(...order.map((_,i)=>{
+ let b=document.createElement('button');b.dataset.index=i;b.setAttribute('aria-label','Posición '+(i+1))
+ b.style.backgroundImage='url('+img+')';b.style.backgroundSize=n*100+'% '+n*100+'%'
+ b.onclick=e=>{if(e.detail===0)tap(i)}
+ return b}))
+ draw()
+}
+function draw(){
+ let right=0
+ order.forEach((v,i)=>{let b=board.children[i];b.style.backgroundPosition=(v%n)*100/(n-1)+'% '+Math.floor(v/n)*100/(n-1)+'%';b.classList.toggle('pick',selected===i);if(i===v)right++})
+ $('progress').textContent=right+' de '+order.length+' en su lugar';$('fill').style.width=right/order.length*100+'%';$('moves').textContent=moves+' mov.'
+ $('score').textContent=wins*3
+ if(right===order.length&&!board.className){
+ board.className='done';const reward=l===wins
+ if(reward){wins++;try{localStorage.mosaicoWins=wins}catch{}}
+ $('score').textContent=wins*3
+ $('note').textContent='¡Imagen completa! Toca el tablero para continuar.'
+ finish(reward)
+ }
+}
+function finish(reward){
+ openPanel('<h2>'+(l===8?'¡Colección completa!':'¡Lo lograste!')+'</h2><p>'+(reward?'+3 estrellas · ':'')+moves+' movimientos</p><img id="preview" alt="Imagen armada" style="width:min(100%,36vh)" src="'+img+'"><button class="primary" id="next">'+(l===8?'Volver al inicio':'Jugar nivel '+(l+2))+'</button>')
+ $('next').onclick=()=>start((l+1)%9)
+}
+function tap(i){
+ if(board.className)return finish(false)
+ if(selected===null||selected===i){selected=selected===i?null:i;draw();return}
+ let j=selected;selected=null;[order[i],order[j]]=[order[j],order[i]];moves++;draw()
+}
+board.onpointerdown=e=>{if(!e.isPrimary||!e.target.dataset.index)return;down=+e.target.dataset.index;board.setPointerCapture(e.pointerId)}
+board.onpointercancel=()=>down=null
+board.onpointerup=e=>{
+ if(!e.isPrimary||down===null)return
+ let from=down;down=null
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.dataset.index
+ if(target===undefined)return
+ if(+target!==from)selected=from
+ tap(+target)
+}
+$('hint').onclick=()=>{
+ const i=order.findIndex((v,j)=>v!==j)
+ if(i<0)return finish(false)
+ selected=order.indexOf(i);$('note').textContent='Lleva la pieza marcada a la fila '+(1+Math.floor(i/n))+', columna '+(i%n+1)+'.';draw()
+}
+$('ref').onclick=()=>openPanel('<h2>Imagen guía</h2><img id="preview" alt="Imagen completa" src="'+img+'">')
+$('menu').onclick=()=>{
+ openPanel('<h2>Niveles</h2><p>Cada nivel nuevo te da 3 estrellas.</p><div id="levels"></div><button id="default">Jugar con las ilustraciones</button>'+(photo?'<button id="export">Guardar reto para compartir</button><p>El archivo HTML incluye la foto recortada. Quien lo reciba podrá verla y jugar en su navegador.</p>':''))
+ names.forEach((s,i)=>{let b=document.createElement('button');b.disabled=i>wins;b.textContent=(i+1)+(i<wins?' ✓':'');b.onclick=()=>start(i);$('levels').append(b)})
+ $('default').onclick=()=>{photo='';start(l)}
+ if(photo)$('export').onclick=()=>{
+ let html=document.documentElement.cloneNode(true)
+ html.querySelector('script').textContent=document.querySelector('script').textContent.replace(/const embedded='[^']*'/,"const embedded='"+photo+"'")
+ html.querySelectorAll('link').forEach(a=>a.remove());html.querySelector('#body').replaceChildren();html.querySelector('#board').replaceChildren();html.querySelector('dialog').removeAttribute('open')
+ const file=new File(['<!doctype html>'+html.outerHTML],'Mosaico.html',{type:'text/html'})
+ let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+}
+$('photo').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value=''
+ const url=URL.createObjectURL(f)
+ try{let p=new Image();p.src=url;await p.decode();let c=document.createElement('canvas');c.width=c.height=1080
+ let w=p.naturalWidth,h=p.naturalHeight,s=Math.min(w,h)
+ c.getContext('2d').drawImage(p,(w-s)/2,(h-s)/2,s,s,0,0,1080,1080)
+ photo=c.toDataURL('image/jpeg',.9);start(l)
+ }catch{$('note').textContent='No pude abrir esa foto. Prueba con un JPG o PNG.'}finally{URL.revokeObjectURL(url)}
+}
+start(Math.min(wins,8))
+if(!embedded&&location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+</script></body></html>
