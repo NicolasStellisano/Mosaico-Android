@@ -31,16 +31,19 @@ textarea{font:16px system-ui;resize:vertical}
 #game{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 [hidden]{display:none!important}
 nav{padding:9px;justify-content:center}nav button{padding:8px 12px}
-#stage{flex:1;min-height:0;position:relative;background-color:#29241f;background-image:repeating-linear-gradient(92deg,#ffffff03 0 1px,transparent 1px 5px),radial-gradient(#51443a,#251e1c);box-shadow:inset 0 2px 28px #0006}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden;background-color:#520e1c;background-image:repeating-linear-gradient(92deg,#ffffff03 0 1px,transparent 1px 5px),radial-gradient(#872938,#500e1c 75%,#370814);box-shadow:inset 0 2px 28px #0006}
 canvas{display:block;position:absolute;width:100%;height:100%;touch-action:none}
 #status{font-size:14px;color:#f6d699;white-space:nowrap}
 #title{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:19px Georgia}
 #letter{white-space:pre-wrap;font:24px/1.45 Georgia;color:#ffe7bb;overflow-wrap:anywhere}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#fff0ca;color:#253933;border-radius:14px;padding:12px;width:max-content;max-width:90%;text-align:center;pointer-events:none}
 @media(orientation:landscape) and (max-height:540px){#game{flex-direction:row}nav{flex-direction:column;width:90px;padding:3px}#title{writing-mode:vertical-rl}nav button{min-height:40px}}
-</style></head><body>
+.spark{position:absolute;width:11px;height:14px;pointer-events:none;background:#ffe3a0;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%)}
+ #sound,#audioMenu{font-size:21px;padding:4px 12px;color:#ffdf99}
+ @media(prefers-reduced-motion:no-preference){#result{animation:reveal .5s ease-out}@keyframes reveal{from{opacity:.3;transform:scale(.93)}to{opacity:1;transform:none}}}
+ </style></head><body>
 <main id="home">
-<header><b>Mosaico</b><small id="stars"></small></header>
+<header><b>Mosaico</b><small id="stars"></small><button id="sound" aria-label="Sonido">&#9835;</button></header>
 <button id="gift"><svg viewBox="0 0 110 150" preserveAspectRatio="none" fill="none" stroke="#ecc27b"><path stroke-width="16" d="M52 0V150"/><path stroke-width="2" d="M40 0V150M64 0V150"/><path stroke-width="5" d="M52 62C-22 64 23 1 52 62C80 1 126 64 52 62Q22 79 16 109M52 62Q79 75 91 103"/><path fill="#ffe7b8" d="M89 8l2 9 7 2-7 2-2 9-2-9-7-2 7-2zM22 115l2 8 7 2-7 2-2 8-2-8-7-2 7-2z"/></svg>
 <small>EDICIÓN DE NAVIDAD</small><h2 id="giftTitle">Un regalo para ti</h2><span>Leer la dedicatoria</span></button>
 <div id="family"></div>
@@ -48,7 +51,7 @@ canvas{display:block;position:absolute;width:100%;height:100%;touch-action:none}
 <div class="grid" id="museum"></div>
 <button id="more">Otros regalos</button> <button id="credits">Créditos de las obras</button>
 </main>
-<div id="game" hidden><nav><button id="back">Álbum</button><span id="title"></span><span id="status"></span></nav>
+<div id="game" hidden><nav><button id="back">Álbum</button><span id="title"></span><span id="status"></span><button id="audioMenu" aria-label="Sonido">&#9835;</button></nav>
 <div id="stage"><canvas id="table"></canvas></div>
 <nav><button id="minus" aria-label="Alejar">−</button><button id="plus" aria-label="Acercar">+</button><button id="fit">Centrar</button><button id="hint">Pista</button><button id="view">Ver</button></nav></div>
 <dialog id="box"><div id="content"></div><button id="close">Volver</button></dialog>
@@ -71,6 +74,87 @@ const medals=JSON.parse(localStorage.prizes||'{}')
 function modal(html){$('content').innerHTML=html;if(!box.open)box.showModal()}
 $('close').onclick=()=>box.close()
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3100)}
+// Los límites verticales solo afectan a la vista del tablero. Se conserva la foto entera.
+const frames={1:[.24,.73],3:[.065,.74],5:[0,.75],6:[.19,.83],7:[.045,.9],8:[.14,.88],10:[.12,.87]}
+function frameImage(item,im,legacy){
+ const frame=frames[navidad.pics.indexOf(item)]
+ if(!frame||legacy)return im
+ const c=document.createElement('canvas')
+ c.width=im.width;c.height=Math.round(im.height*(frame[1]-frame[0]))
+ c.getContext('2d').drawImage(im,0,-Math.round(im.height*frame[0]))
+ return c
+}
+function summary(item){
+ const isArt=works.includes(item)
+ const list=isArt?works:navidad.pics.includes(item)?navidad.pics:gift?.pics.includes(item)?gift.pics:photos
+ const total=list.filter(x=>levels(x).some(n=>medals[x.id+'-'+n])).length
+ return total+' de '+list.length+(isArt?' obras':' recuerdos')+' en tu álbum'
+}
+let audio,beat=0,clock,nextBeat,musicOn=localStorage.music!=='off',fxOn=localStorage.effects!=='off'
+function bell(ac,n,t,d,v){
+ const hz=440*2**((n-69)/12)
+ for(const [ratio,amp] of [[1,1],[2,.23],[3.01,.07]]){
+  const osc=ac.createOscillator(),gain=ac.createGain()
+  osc.frequency.value=hz*ratio
+  gain.gain.setValueAtTime(0,t)
+  gain.gain.linearRampToValueAtTime(v*amp,t+.018)
+  gain.gain.exponentialRampToValueAtTime(.00001,t+d)
+  osc.connect(gain).connect(ac.destination);osc.start(t);osc.stop(t+d+.01)
+ }
+}
+// Cascabeles, arreglo instrumental de caja de música en sol mayor.
+const melody=[
+ [71,71,71,0],[71,71,71,0],[71,74,67,69],[71,0,0,0],
+ [72,72,72,72],[72,71,71,71],[71,69,69,71],[69,0,74,0],
+ [71,71,71,0],[71,71,71,0],[71,74,67,69],[71,0,0,0],
+ [72,72,72,72],[72,71,71,71],[74,74,72,69],[67,0,0,0]
+]
+function barNote(ac,i,t){
+ const bar=Math.floor(i/4)%16,pos=i%4,n=melody[bar][pos]
+ const chord=[[55,59,62],[48,52,55],[50,54,57],[52,55,59]][[0,0,0,0,1,0,2,2,0,0,0,0,1,3,2,0][bar]]
+ if(n)bell(ac,n,t,1.35,.052)
+ bell(ac,chord[[0,2,1,2][pos]],t,1.6,.029)
+ if(i%8===0)bell(ac,chord[0]-12,t,2.5,.023)
+}
+function cue(notes){
+ if(audio&&fxOn)notes.forEach((n,i)=>bell(audio,n,audio.currentTime+i*.105,.66,.083))
+}
+function schedule(){
+ if(!musicOn||document.hidden||audio.state!=='running')return
+ if(nextBeat<audio.currentTime)nextBeat=audio.currentTime+.03
+ while(nextBeat<audio.currentTime+.18){barNote(audio,beat++,nextBeat);nextBeat+=.39}
+}
+function unlock(){
+ const AC=window.AudioContext||window.webkitAudioContext
+ if(!AC||(!musicOn&&!fxOn))return
+ if(!audio){audio=new AC();nextBeat=audio.currentTime;clock=setInterval(schedule,110)}
+ if(audio.state!=='running')audio.resume().then(schedule).catch(()=>{})
+}
+document.addEventListener('pointerdown',unlock,true)
+document.addEventListener('click',unlock,true)
+document.addEventListener('visibilitychange',()=>{if(audio){if(document.hidden)audio.suspend();else unlock()}})
+function soundMenu(){
+ modal('<h2>Sonido</h2><button id="music"></button><button id="effects"></button>')
+ function refresh(){
+  $('music').textContent='Música navideña · '+(musicOn?'Activada':'Desactivada')
+  $('effects').textContent='Efectos · '+(fxOn?'Activados':'Desactivados')
+ }
+ $('music').onclick=()=>{musicOn=!musicOn;localStorage.music=musicOn?'on':'off';refresh();unlock()}
+ $('effects').onclick=()=>{fxOn=!fxOn;localStorage.effects=fxOn?'on':'off';refresh();unlock();cue([76,79])}
+ refresh()
+}
+$('sound').onclick=$('audioMenu').onclick=soundMenu
+function glitter(parent,x,y,n){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ for(let i=0;i<n;i++){
+  const star=document.createElement('i'),a=i*2*Math.PI/n,r=(n>10?60:18)*(1+Math.random())
+  star.className='spark';star.style.left=x+'px';star.style.top=y+'px'
+  parent.append(star)
+  const anim=star.animate([{transform:'scale(.2)',opacity:0},{opacity:1,offset:.25},{transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px) rotate(135deg) scale(1.3)',opacity:0}],{duration:n>10?1150:580})
+  anim.onfinish=()=>star.remove()
+ }
+}
+
 function gallery(){
  $('stars').textContent=(Object.keys(medals).length*3+3*Number(localStorage.mosaicoWins||0))+' ESTRELLAS'
  $('giftTitle').textContent='Para mi amor'
@@ -106,7 +190,10 @@ async function decode(src){let im=new Image();im.src=src;await im.decode();retur
 async function start(i){
  try{pic=await decode(current.url)}catch{return modal('<p>No se pudo abrir la imagen.</p>')}
  box.close();level=i;key=current.id+'-'+counts[i]
- let n=counts[i],ratio=pic.width/pic.height
+ let n=counts[i]
+ const previous=localStorage[key]
+ pic=frameImage(current,pic,previous&&previous.startsWith('['))
+ let ratio=pic.width/pic.height
  cols=Array.from({length:n},(_,j)=>j+1).filter(j=>n%j===0).sort((a,b)=>Math.abs(Math.log(a*a/n/ratio))-Math.abs(Math.log(b*b/n/ratio)))[0]
  rows=n/cols;tw=100*Math.sqrt(ratio*rows/cols);th=10000/tw
  W=tw*cols;H=th*rows
@@ -128,6 +215,7 @@ async function start(i){
  })
  scatter()
  let save=JSON.parse(localStorage[key]||'null')
+ if(save?.positions)save=save.positions
  if(save?.length===n)save.forEach(([a,b,g],i)=>Object.assign(parts[i],{a,b,g}))
  order=parts.slice().sort((p,q)=>(q.g===-1)-(p.g===-1));mark=drag=null
  $('home').hidden=true;$('game').hidden=false;$('title').textContent=current.name
@@ -189,17 +277,21 @@ function drop(p){
   if(mark?.g===p.g)mark=null
   order.sort((p,q)=>(q.g===-1)-(p.g===-1))
   navigator.vibrate?.(12)
+  cue(target.g===-1?[79,83]:[74,78])
+  glitter($('stage'),cam.x+(p.x+p.a+tw/2)*cam.z,cam.y+(p.y+p.b+th/2)*cam.z,8)
  }
  paint()
  if(parts.some(q=>q.g!==-1)){
-  localStorage[key]=JSON.stringify(parts.map(q=>[q.a,q.b,q.g]));return
+  localStorage[key]=JSON.stringify(pic instanceof HTMLImageElement?parts.map(q=>[q.a,q.b,q.g]):{positions:parts.map(q=>[q.a,q.b,q.g])});return
  }
  localStorage.removeItem(key)
  const first=!medals[key]
  medals[key]=true;localStorage.prizes=JSON.stringify(medals)
  let next=level+1<counts.length
- modal('<small>'+(first?'+3 ESTRELLAS':'OBRA COMPLETA')+'</small><h2>'+current.name+'</h2><img id="result" alt="Imagen completa"><p>'+current.author+'</p>'+(next?'<button class="primary" id="next">Jugar con '+counts[level+1]+' piezas</button>':'<p>¡Completaste los cinco niveles!</p>')+'<button id="album">Volver al álbum</button>')
- $('result').src=current.url
+ modal('<small>'+(first?'+3 ESTRELLAS':'COMPLETADO')+'</small><h2>'+current.name+'</h2><img id="result" alt="Imagen completa"><p>'+current.author+'</p>'+(next?'<button class="primary" id="next">Jugar con '+counts[level+1]+' piezas</button>':'<p>'+summary(current)+'</p>')+'<button id="album">Volver al álbum</button>')
+ $('result').src=pic.src||pic.toDataURL()
+ cue([67,71,74,79,83])
+ glitter(box,box.clientWidth/2,96,20)
  if(next)$('next').onclick=()=>start(level+1)
  const collection=works.includes(current)?works:navidad.pics.includes(current)?navidad.pics:gift?.pics||[]
  const index=collection.indexOf(current)
@@ -218,6 +310,7 @@ canvas.onpointerdown=e=>{
  const p=order.slice().reverse().find(p=>p.g!==-1&&ctx.isPointInPath(p.path,(x-cam.x)/cam.z-p.x-p.a,(y-cam.y)/cam.z-p.y-p.b))
  canvas.setPointerCapture(e.pointerId)
  drag={p,x,y,id:e.pointerId}
+ if(p)cue([60])
  if(p)order=order.filter(q=>q.g!==p.g).concat(order.filter(q=>q.g===p.g))
  paint()
 }
@@ -239,7 +332,7 @@ function zoom(k){
 $('plus').onclick=()=>zoom(1.45);$('minus').onclick=()=>zoom(1/1.45);$('fit').onclick=fit
 window.onresize=fit
 $('hint').onclick=()=>{mark=order.slice().reverse().find(q=>q.g!==-1);fit();if(mark)toast('Une los dos contornos dorados')}
-$('view').onclick=()=>{modal('<h2>'+current.name+'</h2><img id="guide" alt="Imagen guía">');$('guide').src=current.url}
+$('view').onclick=()=>{modal('<h2>'+current.name+'</h2><img id="guide" alt="Imagen guía">');$('guide').src=pic.src||pic.toDataURL()}
 function home(){box.close();$('game').hidden=true;$('home').hidden=false;gallery()}
 $('back').onclick=home
 function database(){
