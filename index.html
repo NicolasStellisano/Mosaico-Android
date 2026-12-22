@@ -60,7 +60,12 @@ const works=[['La Gioconda','Leonardo da Vinci'],['La noche estrellada','Vincent
 const box=$('box'),canvas=$('table'),ctx=canvas.getContext('2d')
 let gift,photos=[],current,pic,level,cols,rows,W,H,tw,th,parts=[],order=[],key,cam,drag,mark,toastTimer
 const sources=["https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg","https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg","https://commons.wikimedia.org/wiki/File:The_Great_Wave_off_Kanagawa.jpg","https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg","https://commons.wikimedia.org/wiki/File:Claude_Monet,_Impression,_soleil_levant.jpg","https://commons.wikimedia.org/wiki/File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg"]
-const counts=[12,24,48,96,144]
+const museumLevels=[12,24,36,48,96,144]
+let counts=[]
+function levels(item){
+ const i=works.indexOf(item)
+ return i<0?[item.size||24]:museumLevels.slice(i)
+}
 const medals=JSON.parse(localStorage.prizes||'{}')
 function modal(html){$('content').innerHTML=html;if(!box.open)box.showModal()}
 $('close').onclick=()=>box.close()
@@ -72,8 +77,8 @@ function gallery(){
  function cards(node,list,secret=false){
   node.replaceChildren(...list.map((item,i)=>{
    const b=document.createElement('button');b.className='card'
-   let won=counts.filter(n=>medals[item.id+'-'+n]).length
-   b.innerHTML='<img alt=""><div class="badge">'+(won?won+' / 5':'12 piezas')+'</div><h3></h3><span></span>'
+   const sizes=levels(item);let won=sizes.filter(n=>medals[item.id+'-'+n]).length
+   b.innerHTML='<img alt=""><div class="badge">'+(won?won+' / '+sizes.length:sizes[0]+' piezas')+'</div><h3></h3><span></span>'
    b.querySelector('img').src=secret&&!won?'icon.svg':item.url
    b.querySelector('h3').textContent=item.name;b.querySelector('span').textContent=item.author
    b.onclick=()=>choose(item);return b
@@ -86,7 +91,7 @@ function gallery(){
  cards($('museum'),works)
 }
 function choose(item){
- current=item
+ current=item;counts=levels(item)
  modal('<small>ELIGE TU NIVEL</small><h2>'+item.name+'</h2><p>Arrastra las piezas para unirlas o colócalas en el marco. Desliza la mesa para moverte.</p><div id="sizes"></div>')
  counts.forEach((n,i)=>{
   const id=item.id+'-'+n,b=document.createElement('button')
@@ -133,7 +138,7 @@ function scatter(){
  while(slots.length<parts.length){
   r++
   for(let y=-r;y<rows+r;y++)for(let x=-r;x<cols+r;x++){
-   if(x===-r||x===cols+r||y===-r||y===rows+r)slots.push([x,y])
+   if(x===-r||x===cols+r-1||y===-r||y===rows+r-1)slots.push([x,y])
   }
  }
  slots.sort((a,b)=>Math.atan2(a[1]-rows/2+.5,a[0]-cols/2+.5)-Math.atan2(b[1]-rows/2+.5,b[0]-cols/2+.5))
@@ -195,6 +200,13 @@ function drop(p){
  modal('<small>'+(first?'+3 ESTRELLAS':'OBRA COMPLETA')+'</small><h2>'+current.name+'</h2><img id="result" alt="Imagen completa"><p>'+current.author+'</p>'+(next?'<button class="primary" id="next">Jugar con '+counts[level+1]+' piezas</button>':'<p>¡Completaste los cinco niveles!</p>')+'<button id="album">Volver al álbum</button>')
  $('result').src=current.url
  if(next)$('next').onclick=()=>start(level+1)
+ const collection=works.includes(current)?works:gift?.pics||[]
+ const index=collection.indexOf(current)
+ if(index>=0&&index+1<collection.length){
+  const more=document.createElement('button')
+  more.textContent=works.includes(current)?'Siguiente obra':'Siguiente recuerdo'
+  more.onclick=()=>choose(collection[index+1]);$('album').before(more)
+ }
  $('album').onclick=home
 }
 function point(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
@@ -250,7 +262,7 @@ function giftMenu(){
  if(gift)$('read').onclick=letter
  $('import').onclick=()=>$('load').click()
  $('make').onclick=()=>{
-  modal('<h2>Para alguien especial</h2><textarea id="message" rows="5" maxlength="600" placeholder="Escribe tu dedicatoria"></textarea><p>Elige hasta 8 fotos. El archivo incluirá copias y tu mensaje. Compártelo solo con quien quieras que los vea.</p><button id="pick" class="primary">Elegir fotos</button>')
+  modal('<h2>Para alguien especial</h2><textarea id="message" rows="5" maxlength="600" placeholder="Escribe tu dedicatoria"></textarea><p>Elige hasta 12 fotos. El archivo incluirá copias y tu mensaje. Compártelo solo con quien quieras que los vea.</p><button id="pick" class="primary">Elegir fotos</button>')
   $('message').value=localStorage.draft||'Feliz Navidad'
   $('pick').onclick=()=>select(true)
  }
@@ -266,7 +278,7 @@ $('photo').onclick=()=>select(false)
 $('images').onchange=async e=>{
  let files=Array.from(e.target.files);e.target.value=''
  if(!files.length)return
- if(files.length>8)return modal('<p>Elige hasta 8 fotos por vez.</p>')
+ if(files.length>12)return modal('<p>Elige hasta 12 fotos por vez.</p>')
  const message=$('message')?.value.trim()||'Feliz Navidad'
  modal('<p>Preparando tus fotos…</p>')
  let pics=[]
@@ -302,13 +314,13 @@ $('load').onchange=async e=>{
  try{
   if(file.size>15100000)throw Error()
   let data=JSON.parse(await file.text())
-  if(data.mosaico!==2||typeof data.message!=='string'||!Array.isArray(data.pics)||!data.pics.length||data.pics.length>8)throw Error()
+  if(data.mosaico!==2||typeof data.message!=='string'||!Array.isArray(data.pics)||!data.pics.length||data.pics.length>12)throw Error()
   let list=[]
   for(let url of data.pics){
    if(typeof url!=='string'||!/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(url))throw Error()
-   await decode(url)
+   const image=await decode(url)
    let hash=0;for(let j=0;j<url.length;j++)hash=Math.imul(hash,31)+url.charCodeAt(j)|0
-   list.push({url,id:'g'+hash,name:'Recuerdo '+(list.length+1),author:'Para ti'})
+   list.push({url,id:'g'+hash,name:'Recuerdo '+(list.length+1),author:'Para ti',size:image.width/image.height<.5?20:[24,20,24,30,20,24,24,30,20,24,20][list.length]||24})
   }
   const next={message:data.message.slice(0,600),pics:list}
   if(gift&&!confirm('¿Reemplazar el regalo actual? Conserva el archivo anterior para volver a abrirlo.'))return
