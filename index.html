@@ -1,166 +1,325 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mosaico</title><meta name="theme-color" content="#102e30"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg">
+﻿<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mosaico · Navidad</title><meta name="theme-color" content="#103832"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(ellipse at top,#214e49,#102e30 65%);color:#fff9ea;font:16px system-ui;min-height:100svh}
-main{width:min(100%,510px);margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 18px)}
-header,section,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-button,label,a{font:600 1rem system-ui;border:none;color:inherit;background:#ffffff12;border-radius:16px;min-height:47px;display:flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;padding:0 14px;touch-action:manipulation;text-decoration:none}
-button:active,label:active{background:#ffffff30}
-svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-strong{font: bold 26px Georgia;letter-spacing:-1px;display:flex;gap:10px;align-items:center}
-#stars{color:#ffcb78;background:#102e30;border-radius:26px;padding:9px 15px;display:flex;gap:7px;font-weight:bold}
-#stars svg{fill:currentColor}
-section{margin:clamp(16px,4svh,38px) 0 17px}
-small{font-size:.81rem;font-weight:700;color:#a2e1cc;letter-spacing:1.6px}
-h1,h2{margin:4px 0 0;font:normal clamp(26px,7vw,34px) Georgia}
-#ref{width:66px;height:66px;border:2px solid #fff9ea99;background-size:cover;box-shadow:0 5px 10px #0003;position:relative}
-#ref svg{position:absolute;bottom:-6px;right:-6px;background:#fff9ea;color:#153534;border-radius:50%;padding:4px;width:25px;height:25px}
-#board{display:grid;aspect-ratio:1;width:min(100%,54svh);margin:auto;gap:4px;padding:5px;background:#082222;border-radius:20px;box-shadow:0 12px 35px #041b1c80,0 0 0 1px #fff2;touch-action:none;user-select:none;-webkit-user-select:none}
-#board button{border-radius:8px;min-height:0;padding:0;box-shadow:inset 0 0 0 1px #fff3;transition:transform .14s}
-#board .pick{outline:3px solid #fff3a8;transform:scale(.94);z-index:1}
-#board.done{gap:0;overflow:hidden}#board.done button{border-radius:0;box-shadow:none}
-.row{margin:16px 0;color:#d4e8df;font-size:.9rem}
-#meter{height:6px;border-radius:8px;background:#ffffff24;flex:1;overflow:hidden}
-#fill{background:#9fe6c8;height:100%;transition:width .3s}
-p{text-align:center;line-height:1.45;color:#cee1db;margin:18px 0}
-nav>*{flex:1}
-.primary{background:#b5f2d4;color:#10362f;font-weight:750;min-height:54px;width:100%;margin-top:12px}
-.primary:active{background:#8bdab6}
-dialog{width:min(91%,410px);background:#183e3d;color:inherit;border:1px solid #ffffff30;border-radius:24px;text-align:center;padding:22px}
-dialog::backdrop{background:#021517cc}
-dialog button,dialog a{width:100%;margin-top:12px}
-#preview{width:100%;border-radius:16px;margin-top:15px}
-#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-button:disabled{opacity:.4}
-#note{font-size:.9rem;min-height:22px}
-@media(max-height:700px){main{padding-top:9px}section,.row,p{margin:10px 0}#ref{width:50px;height:50px}#board{width:min(100%,49svh)}}
+body{margin:0;background:radial-gradient(ellipse at top,#205047,#0c2825 74%) #0c2825;color:#fff3da;font:16px system-ui}
+main{max-width:820px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom))}
+header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+b,h1,h2,h3{font:normal 28px Georgia;margin:0}
+h1{font-size:clamp(30px,6vw,46px);margin:10px 0}
+small{color:#f0ce91;font-size:12px;font-weight:650;letter-spacing:2px}
+p{line-height:1.5;color:#d6e5d9;margin:10px 0}
+button,select,textarea{border:1px solid #f5e3b62e;border-radius:14px;font:600 15px system-ui;color:inherit;min-height:46px;padding:10px 14px;background:#fff1;cursor:pointer}
+button:active{transform:scale(.97)}button:disabled{opacity:.55}
+.primary{background:#f5d69a;color:#382918;border:0}
+#gift{width:100%;display:block;position:relative;overflow:hidden;text-align:left;margin:22px 0;padding:22px;border:1px solid #e5c07788;background:linear-gradient(120deg,#8d333d,#591d2a);border-radius:21px;box-shadow:0 10px 20px #071a192e}
+#gift svg{position:absolute;right:0;top:0;height:100%;width:110px}
+#gift h2{margin:9px 0;font-size:26px}
+#gift span{color:#ffe6ac;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,45%),1fr));gap:20px 14px;margin:15px 0 26px}
+.card{padding:0;background:none;border:none;text-align:left;align-self:start;position:relative}
+.card img{display:block;width:100%;aspect-ratio: .91;object-fit:cover;border-radius:12px;box-shadow:0 5px 15px #0003;outline:1px solid #edc58085;outline-offset:-5px}
+.card h3{font-size:20px;margin:10px 0 3px}
+.card span{font:14px system-ui;color:#bcd1bf}
+.badge{position:absolute;right:9px;top:10px;padding:5px 9px;background:#112d29ed;color:#f5d69a;border-radius:16px;font-size:12px}
+dialog{padding:22px;background:#163c36;color:inherit;border:1px solid #b89d68;border-radius:22px;width:min(420px,94%);text-align:center;max-height:90dvh}
+dialog::backdrop{background:#041512cb}
+dialog button,textarea{width:100%;margin-top:10px}
+dialog img{max-width:100%;max-height:39dvh;display:block;margin:14px auto;border-radius:8px}
+textarea{font:16px system-ui;resize:vertical}
+#game{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+[hidden]{display:none!important}
+nav{padding:9px;justify-content:center}nav button{padding:8px 12px}
+#stage{flex:1;min-height:0;position:relative;background-color:#29241f;background-image:repeating-linear-gradient(92deg,#ffffff03 0 1px,transparent 1px 5px),radial-gradient(#51443a,#251e1c);box-shadow:inset 0 2px 28px #0006}
+canvas{display:block;position:absolute;width:100%;height:100%;touch-action:none}
+#status{font-size:14px;color:#f6d699;white-space:nowrap}
+#title{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:19px Georgia}
+#letter{white-space:pre-wrap;font:24px/1.45 Georgia;color:#ffe7bb;overflow-wrap:anywhere}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#fff0ca;color:#253933;border-radius:14px;padding:12px;width:max-content;max-width:90%;text-align:center;pointer-events:none}
+@media(orientation:landscape) and (max-height:540px){#game{flex-direction:row}nav{flex-direction:column;width:90px;padding:3px}#title{writing-mode:vertical-rl}nav button{min-height:40px}}
 </style></head><body>
-<main>
-<header><strong><svg viewBox="0 0 24 24" style="fill:#adebd3;stroke:none;width:27px;height:27px"><path d="M1 2h9v9H1zm0 11h9v9H1zm11 0h9v9h-9z"/><path fill="#ffc27b" d="M14 0l9 2-2 9-9-2z"/></svg>Mosaico</strong>
-<div id="stars" aria-label="Estrellas"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1z"/></svg><span id="score"></span></div></header>
-<section><div><small id="level"></small><h1 id="name"></h1></div><button id="ref" aria-label="Ver imagen completa"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></section>
-<div id="board"></div>
-<div class="row"><span id="progress"></span><div id="meter"><div id="fill"></div></div><span id="moves"></span></div>
-<p id="note" aria-live="polite">Toca dos piezas o arrastra una sobre otra.</p>
-<nav><button id="menu"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>Niveles</button><button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></svg>Pista</button></nav>
-<button id="photo" class="primary"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 3 5-6 6 6"/></svg>Elegir foto de la galería</button>
-<input type="file" accept="image/*" hidden id="file">
-</main><dialog id="modal"><div id="body"></div><button id="close">Volver al juego</button></dialog>
+<main id="home">
+<header><b>Mosaico</b><small id="stars"></small></header>
+<button id="gift"><svg viewBox="0 0 110 150" preserveAspectRatio="none" fill="none" stroke="#ecc27b"><path stroke-width="16" d="M52 0V150"/><path stroke-width="2" d="M40 0V150M64 0V150"/><path stroke-width="5" d="M52 62C-22 64 23 1 52 62C80 1 126 64 52 62Q22 79 16 109M52 62Q79 75 91 103"/><path fill="#ffe7b8" d="M89 8l2 9 7 2-7 2-2 9-2-9-7-2 7-2zM22 115l2 8 7 2-7 2-2 8-2-8-7-2 7-2z"/></svg>
+<small>EDICIÓN DE NAVIDAD</small><h2 id="giftTitle">Un regalo para ti</h2><span>Abrir o preparar un regalo</span></button>
+<div id="family"></div>
+<div class="row"><h2>El museo</h2><button id="photo">+ Mis fotos</button></div>
+<div class="grid" id="museum"></div>
+<button id="credits">Créditos de las obras</button>
+</main>
+<div id="game" hidden><nav><button id="back">Álbum</button><span id="title"></span><span id="status"></span></nav>
+<div id="stage"><canvas id="table"></canvas></div>
+<nav><button id="minus" aria-label="Alejar">−</button><button id="plus" aria-label="Acercar">+</button><button id="fit">Centrar</button><button id="hint">Pista</button><button id="view">Ver</button></nav></div>
+<dialog id="box"><div id="content"></div><button id="close">Volver</button></dialog>
+<input hidden type="file" accept="image/*" multiple id="images"><input hidden type="file" accept=".json,application/json" id="load">
+<div id="toast" hidden></div>
 <script>
-const $=id=>document.getElementById(id), board=$('board'),modal=$('modal')
-const embedded=''
-const names=['Bahía de coral','Lago de jade','Cielo de lilas','Costa dorada','Isla azul','Puerto rosa','Sol de cobre','Mar de menta','Última luz']
-function art(l){
- const c=document.createElement('canvas');c.width=c.height=900
- const g=c.getContext('2d')
- const grad=(y,h,...colors)=>{let a=g.createLinearGradient(0,y,0,h);colors.forEach((v,i)=>a.addColorStop(i/(colors.length-1),v));g.fillStyle=a;g.fillRect(0,y,900,h-y)}
- const shape=(color,...p)=>{g.fillStyle=color;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()}
- const dot=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
- let seed=l+37,rand=()=> (seed=seed*16807%2147483647)/2147483647
- grad(0,510,'#db545c','#ff9f62','#ffdf99')
- let x=575-75*(l%5)
- dot(x,291,145,'#ffdf882f');dot(x,291,115,'#fff1be')
- for(let i=0;i<22;i++){let a=rand()*900,b=rand()*330;shape('#fff2bb55',a-130,b,a,b-9,a+75,b)}
- for(let i=0;i<3;i++){let p=[0,510];for(let j=0;j<=10;j++)p.push(j*90,455-(3-i)*(rand()*72+Math.abs(j-5)*5));shape(['#cb6663','#8d5260','#493958'][i],...p,900,510)}
- grad(505,900,'#ffb46d','#cf5862','#393453')
- for(let i=0;i<360;i++){let a=rand()*900,b=505+rand()*395;g.fillStyle=Math.abs(a-x)<rand()*155?'#ffe699aa':'#772f5044';g.fillRect(a,b,rand()*67+3,rand()*5+1)}
- shape('#202c42',0,560,157,579,260,628,400,663,523,754,900,850,900,900,0,900)
- shape('#3e3549',0,573,193,605,109,634,364,690,178,725,0,691)
- g.save();g.translate(181,315)
- shape('#ffe4ad',-27,0,27,0,52,278,-51,278)
- shape('#c64440',-32,55,32,55,36,110,-36,110);shape('#c64440',-42,167,42,167,47,222,-47,222)
- shape('#48294055',0,0,27,0,52,278,0,278)
- g.fillStyle='#20283c';g.fillRect(-44,-8,88,14);g.fillRect(-27,-56,54,50);g.fillRect(-4,-100,8,30);g.fillRect(-9,236,18,42)
- shape('#242a3d',-43,-56,0,-91,43,-56);g.fillStyle='#ffe699';g.fillRect(-18,-45,36,30);g.restore()
- g.save();g.translate(694,667);shape('#24283d',-66,0,68,0,48,20,-43,20);shape('#fff1c4',-60,-9,0,-150,0,-9);shape('#ffb65f',9,-104,58,-9,9,-9);g.restore()
- for(let i=0;i<7;i++){let a=290+rand()*530,b=52+rand()*170;shape('#472742',a-18,b,a,b+5,a+16,b-5,a,b+11)}
- for(let i=0;i<95;i++){let a=rand()*900,b=865-rand()*125+Math.sin(a/200)*50;shape('#142538',a-24,900,a+(rand()-.5)*145,b,a+22,900);if(i%3===0)dot(a,b,rand()*9+3,'#fd935a')}
- let d=g.getImageData(0,0,900,900);for(let i=0;i<d.data.length;i+=4){let v=rand()*15-7;for(let j=0;j<3;j++)d.data[i+j]+=v}g.putImageData(d,0,0)
- const out=c.cloneNode(),ctx=out.getContext('2d');if(l%2){ctx.translate(900,0);ctx.scale(-1,1)}ctx.filter='hue-rotate('+[0,115,275,24,180,330,12,145,241][l]+'deg)';ctx.drawImage(c,0,0);return out.toDataURL('image/jpeg',.9)
+const $=id=>document.getElementById(id)
+const works=[['La Gioconda','Leonardo da Vinci'],['La noche estrellada','Vincent van Gogh'],['La gran ola de Kanagawa','Katsushika Hokusai'],['La joven de la perla','Johannes Vermeer'],['Impresión, sol naciente','Claude Monet'],['El beso','Gustav Klimt']].map(([name,author],i)=>({id:'m'+i,name,author,url:'art'+i+'.jpg'}))
+const box=$('box'),canvas=$('table'),ctx=canvas.getContext('2d')
+let gift,photos=[],current,pic,level,cols,rows,W,H,tw,th,parts=[],order=[],key,cam,drag,mark,toastTimer
+const sources=["https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg","https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg","https://commons.wikimedia.org/wiki/File:The_Great_Wave_off_Kanagawa.jpg","https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg","https://commons.wikimedia.org/wiki/File:Claude_Monet,_Impression,_soleil_levant.jpg","https://commons.wikimedia.org/wiki/File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg"]
+const counts=[12,24,48,96,144]
+const medals=JSON.parse(localStorage.prizes||'{}')
+function modal(html){$('content').innerHTML=html;if(!box.open)box.showModal()}
+$('close').onclick=()=>box.close()
+function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3100)}
+function gallery(){
+ $('stars').textContent=(Object.keys(medals).length*3+3*Number(localStorage.mosaicoWins||0))+' ESTRELLAS'
+ $('giftTitle').textContent=gift?'Tu dedicatoria':'Un regalo para ti'
+ $('family').innerHTML=''
+ function cards(node,list,secret=false){
+  node.replaceChildren(...list.map((item,i)=>{
+   const b=document.createElement('button');b.className='card'
+   let won=counts.filter(n=>medals[item.id+'-'+n]).length
+   b.innerHTML='<img alt=""><div class="badge">'+(won?won+' / 5':'12 piezas')+'</div><h3></h3><span></span>'
+   b.querySelector('img').src=secret&&!won?'icon.svg':item.url
+   b.querySelector('h3').textContent=item.name;b.querySelector('span').textContent=item.author
+   b.onclick=()=>choose(item);return b
+  }))
+ }
+ for(const [label,list,secret] of [['Para ti',gift?.pics||[],true],['Mis fotos',photos,false]]){
+  if(!list.length)continue
+  let h=document.createElement('h2'),g=document.createElement('div');h.textContent=label;g.className='grid';$('family').append(h,g);cards(g,list,secret)
+ }
+ cards($('museum'),works)
 }
-let wins=0
-try{wins=Math.min(9,Number(localStorage.mosaicoWins)||0)}catch{}
-let l,n,img,photo=embedded,order,selected,moves,down
-function openPanel(html){$('body').innerHTML=html;modal.showModal()}
-$('close').onclick=()=>modal.close()
-function start(i){
- modal.close();l=i;n=2+Math.floor(i/3);moves=0;selected=down=null
- img=photo||art(i);$('ref').style.backgroundImage='url('+img+')'
- $('level').textContent='NIVEL '+(i+1)+' / 9   ·   '+n+' × '+n
- $('name').textContent=photo?'Tu fotografía':names[i]
- $('note').textContent='Toca dos piezas o arrastra una sobre otra.'
- board.className='';board.style.gridTemplateColumns='repeat('+n+',1fr)'
- order=Array.from({length:n*n},(_,i)=>i)
- for(let k=order.length-1;k>0;k--){let j=Math.floor(Math.random()*k);[order[k],order[j]]=[order[j],order[k]]}
- board.replaceChildren(...order.map((_,i)=>{
- let b=document.createElement('button');b.dataset.index=i;b.setAttribute('aria-label','Posición '+(i+1))
- b.style.backgroundImage='url('+img+')';b.style.backgroundSize=n*100+'% '+n*100+'%'
- b.onclick=e=>{if(e.detail===0)tap(i)}
- return b}))
- draw()
+function choose(item){
+ current=item
+ modal('<small>ELIGE TU NIVEL</small><h2>'+item.name+'</h2><p>Arrastra las piezas para unirlas o colócalas en el marco. Desliza la mesa para moverte.</p><div id="sizes"></div>')
+ counts.forEach((n,i)=>{
+  const id=item.id+'-'+n,b=document.createElement('button')
+  b.disabled=i>0&&!medals[item.id+'-'+counts[i-1]]
+  b.textContent=n+' piezas'+(medals[id]?' · Completado':localStorage[id]?' · Continuar':b.disabled?' · Bloqueado':'')
+  if(!b.disabled&&!medals[id])b.className='primary'
+  b.onclick=()=>start(i);$('sizes').append(b)
+ })
 }
-function draw(){
- let right=0
- order.forEach((v,i)=>{let b=board.children[i];b.style.backgroundPosition=(v%n)*100/(n-1)+'% '+Math.floor(v/n)*100/(n-1)+'%';b.classList.toggle('pick',selected===i);if(i===v)right++})
- $('progress').textContent=right+' de '+order.length+' en su lugar';$('fill').style.width=right/order.length*100+'%';$('moves').textContent=moves+' mov.'
- $('score').textContent=wins*3
- if(right===order.length&&!board.className){
- board.className='done';const reward=l===wins
- if(reward){wins++;try{localStorage.mosaicoWins=wins}catch{}}
- $('score').textContent=wins*3
- $('note').textContent='¡Imagen completa! Toca el tablero para continuar.'
- finish(reward)
+async function decode(src){let im=new Image();im.src=src;await im.decode();return im}
+async function start(i){
+ try{pic=await decode(current.url)}catch{return modal('<p>No se pudo abrir la imagen.</p>')}
+ box.close();level=i;key=current.id+'-'+counts[i]
+ let n=counts[i],ratio=pic.width/pic.height
+ cols=Array.from({length:n},(_,j)=>j+1).filter(j=>n%j===0).sort((a,b)=>Math.abs(Math.log(a*a/n/ratio))-Math.abs(Math.log(b*b/n/ratio)))[0]
+ rows=n/cols;tw=100*Math.sqrt(ratio*rows/cols);th=10000/tw
+ W=tw*cols;H=th*rows
+ const tab=(i,k)=>Math.sin(i*381.3+k*57)>0?1:-1
+ parts=Array.from({length:n},(_,id)=>{
+  let x=id%cols,y=Math.floor(id/cols)
+  const edges=[y?-tab(id-cols,1):0,x<cols-1?tab(id,2):0,y<rows-1?tab(id,1):0,x?-tab(id-1,2):0]
+  let path=new Path2D();path.moveTo(0,0)
+  edges.forEach((v,k)=>{
+   const pt=(a,b)=>[[a*tw,-b],[tw+b,a*th],[(1-a)*tw,th+b],[-b,(1-a)*th]][k]
+   const d=v*Math.min(tw,th)*.22
+   if(v){
+    path.lineTo(...pt(.4,0));path.bezierCurveTo(...pt(.51,0),...pt(.24,d),...pt(.5,d))
+    path.bezierCurveTo(...pt(.76,d),...pt(.49,0),...pt(.6,0))
+   }
+   path.lineTo(...pt(1,0))
+  });path.closePath()
+  return {id,x:x*tw,y:y*th,path,g:id}
+ })
+ scatter()
+ let save=JSON.parse(localStorage[key]||'null')
+ if(save?.length===n)save.forEach(([a,b,g],i)=>Object.assign(parts[i],{a,b,g}))
+ order=parts.slice().sort((p,q)=>(q.g===-1)-(p.g===-1));mark=drag=null
+ $('home').hidden=true;$('game').hidden=false;$('title').textContent=current.name
+ fit()
+}
+function scatter(){
+ const slots=[]
+ let r=0
+ while(slots.length<parts.length){
+  r++
+  for(let y=-r;y<rows+r;y++)for(let x=-r;x<cols+r;x++){
+   if(x===-r||x===cols+r||y===-r||y===rows+r)slots.push([x,y])
+  }
+ }
+ slots.sort((a,b)=>Math.atan2(a[1]-rows/2+.5,a[0]-cols/2+.5)-Math.atan2(b[1]-rows/2+.5,b[0]-cols/2+.5))
+ const spaced=parts.map((_,i)=>slots[Math.floor((i+.5)*slots.length/parts.length)])
+ slots.splice(0,slots.length,...spaced)
+ for(let j=slots.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[slots[k],slots[j]]=[slots[j],slots[k]]}
+ parts.forEach((p,i)=>{let [x,y]=slots[i];p.a=(x-cols/2+.5)*tw*1.25+W/2-tw/2-p.x;p.b=(y-rows/2+.5)*th*1.25+H/2-th/2-p.y})
+}
+function fit(){
+ if($('game').hidden)return
+ let w=canvas.clientWidth,h=canvas.clientHeight
+ const d=Math.min(devicePixelRatio||1,3)
+ canvas.width=w*d;canvas.height=h*d
+ let xs=parts.map(p=>p.x+p.a),ys=parts.map(p=>p.y+p.b)
+ let l=Math.min(0,...xs)-32,t=Math.min(0,...ys)-32,r=Math.max(W,...xs.map(x=>x+tw))+32,b=Math.max(H,...ys.map(y=>y+th))+32
+ let z=Math.min(w/(r-l),h/(b-t))
+ cam={z,x:w/2-(l+r)*z/2,y:h/2-(t+b)*z/2,d,base:z};paint()
+}
+function paint(){
+ const {d,z,x,y}=cam
+ ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height)
+ ctx.setTransform(d*z,0,0,d*z,x*d,y*d)
+ ctx.fillStyle='#10090350';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#e7c693aa';ctx.lineWidth=1/z;ctx.strokeRect(0,0,W,H)
+ let fixed=0
+ for(let p of order){
+  ctx.save();ctx.translate(p.x+p.a,p.y+p.b)
+  if(p.g!==-1){
+   ctx.shadowColor='#000b';ctx.shadowBlur=5*d;ctx.shadowOffsetY=3*d;ctx.fillStyle='#cbac7a';ctx.fill(p.path);ctx.shadowColor='transparent'
+  }else fixed++
+  ctx.save();ctx.clip(p.path);ctx.drawImage(pic,-p.x,-p.y,W,H);ctx.restore()
+  ctx.lineWidth=(p===mark?3:0.7)/z;ctx.strokeStyle=p===mark?'#ffde72':p.g===-1?'#150b042b':'#ffefc888';ctx.stroke(p.path);ctx.restore()
+ }
+ if(mark){ctx.save();ctx.translate(mark.x,mark.y);ctx.strokeStyle='#ffe597';ctx.lineWidth=2/z;ctx.stroke(mark.path);ctx.restore()}
+ $('status').textContent=fixed+' / '+parts.length
+}
+function drop(p){
+ let group=parts.filter(q=>q.g===p.g)
+ let near=Math.min(tw,th)*.34
+ let target=Math.hypot(p.a,p.b)<near?{g:-1,a:0,b:0}:null
+ if(!target)for(let q of parts){
+  if(q.g===p.g||Math.hypot(q.a-p.a,q.b-p.b)>near)continue
+  if(group.some(r=>Math.abs(q.x-r.x)/tw+Math.abs(q.y-r.y)/th<1.01)){target=q;break}
+ }
+ if(target){
+  for(let r of group)Object.assign(r,{a:target.a,b:target.b,g:target.g})
+  if(parts.every(q=>q.g===p.g))parts.forEach(q=>Object.assign(q,{a:0,b:0,g:-1}))
+  if(mark?.g===p.g)mark=null
+  order.sort((p,q)=>(q.g===-1)-(p.g===-1))
+  navigator.vibrate?.(12)
+ }
+ paint()
+ if(parts.some(q=>q.g!==-1)){
+  localStorage[key]=JSON.stringify(parts.map(q=>[q.a,q.b,q.g]));return
+ }
+ localStorage.removeItem(key)
+ const first=!medals[key]
+ medals[key]=true;localStorage.prizes=JSON.stringify(medals)
+ let next=level+1<counts.length
+ modal('<small>'+(first?'+3 ESTRELLAS':'OBRA COMPLETA')+'</small><h2>'+current.name+'</h2><img id="result" alt="Imagen completa"><p>'+current.author+'</p>'+(next?'<button class="primary" id="next">Jugar con '+counts[level+1]+' piezas</button>':'<p>¡Completaste los cinco niveles!</p>')+'<button id="album">Volver al álbum</button>')
+ $('result').src=current.url
+ if(next)$('next').onclick=()=>start(level+1)
+ $('album').onclick=home
+}
+function point(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+canvas.onpointerdown=e=>{
+ if(drag)return
+ let [x,y]=point(e)
+ ctx.resetTransform()
+ const p=order.slice().reverse().find(p=>p.g!==-1&&ctx.isPointInPath(p.path,(x-cam.x)/cam.z-p.x-p.a,(y-cam.y)/cam.z-p.y-p.b))
+ canvas.setPointerCapture(e.pointerId)
+ drag={p,x,y,id:e.pointerId}
+ if(p)order=order.filter(q=>q.g!==p.g).concat(order.filter(q=>q.g===p.g))
+ paint()
+}
+canvas.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ let [x,y]=point(e),dx=x-drag.x,dy=y-drag.y
+ if(drag.p){for(let p of parts)if(p.g===drag.p.g){p.a+=dx/cam.z;p.b+=dy/cam.z}}
+ else{cam.x+=dx;cam.y+=dy}
+ drag.x=x;drag.y=y;paint()
+}
+canvas.onpointercancel=canvas.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return
+ let p=drag.p;drag=null;if(p)drop(p)
+}
+function zoom(k){
+ let f=Math.max(cam.base*.75,Math.min(cam.base*8,cam.z*k))/cam.z
+ cam.x=canvas.clientWidth/2*(1-f)+cam.x*f;cam.y=canvas.clientHeight/2*(1-f)+cam.y*f;cam.z*=f;paint()
+}
+$('plus').onclick=()=>zoom(1.45);$('minus').onclick=()=>zoom(1/1.45);$('fit').onclick=fit
+window.onresize=fit
+$('hint').onclick=()=>{mark=order.slice().reverse().find(q=>q.g!==-1);fit();if(mark)toast('Une los dos contornos dorados')}
+$('view').onclick=()=>{modal('<h2>'+current.name+'</h2><img id="guide" alt="Imagen guía">');$('guide').src=current.url}
+function home(){box.close();$('game').hidden=true;$('home').hidden=false;gallery()}
+$('back').onclick=home
+function database(){
+ return new Promise((resolve,reject)=>{
+  let r=indexedDB.open('mosaicoAlbum',1)
+  r.onupgradeneeded=()=>r.result.createObjectStore('albums')
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)
+ })
+}
+async function album(key,value){
+ const db=await database()
+ return new Promise((resolve,reject)=>{
+  let tx=db.transaction('albums',value?'readwrite':'readonly'),s=tx.objectStore('albums')
+  let r=value?s.put(value,key):s.get(key)
+  tx.oncomplete=()=>{db.close();resolve(r.result)}
+  tx.onabort=()=>reject(tx.error)
+ })
+}
+function giftMenu(){
+ modal('<small>NAVIDAD</small><h2>Tu caja de recuerdos</h2><p>Si recibiste un regalo, abre el archivo de Mosaico que te enviaron.</p>'+(gift?'<button class="primary" id="read">Leer mi dedicatoria</button>':'')+'<button id="import">Abrir regalo</button><button id="make">Preparar un regalo</button>')
+ if(gift)$('read').onclick=letter
+ $('import').onclick=()=>$('load').click()
+ $('make').onclick=()=>{
+  modal('<h2>Para alguien especial</h2><textarea id="message" rows="5" maxlength="600" placeholder="Escribe tu dedicatoria"></textarea><p>Elige hasta 8 fotos. El archivo incluirá copias y tu mensaje. Compártelo solo con quien quieras que los vea.</p><button id="pick" class="primary">Elegir fotos</button>')
+  $('message').value=localStorage.draft||'Feliz Navidad'
+  $('pick').onclick=()=>select(true)
  }
 }
-function finish(reward){
- openPanel('<h2>'+(l===8?'¡Colección completa!':'¡Lo lograste!')+'</h2><p>'+(reward?'+3 estrellas · ':'')+moves+' movimientos</p><img id="preview" alt="Imagen armada" style="width:min(100%,36vh)" src="'+img+'"><button class="primary" id="next">'+(l===8?'Volver al inicio':'Jugar nivel '+(l+2))+'</button>')
- $('next').onclick=()=>start((l+1)%9)
+$('gift').onclick=giftMenu
+function letter(){
+ modal('<small>FELIZ NAVIDAD</small><p id="letter"></p><button class="primary" id="begin">Descubrir mis recuerdos</button>')
+ $('letter').textContent=gift.message;$('begin').onclick=home
 }
-function tap(i){
- if(board.className)return finish(false)
- if(selected===null||selected===i){selected=selected===i?null:i;draw();return}
- let j=selected;selected=null;[order[i],order[j]]=[order[j],order[i]];moves++;draw()
+let making=false
+function select(flag){making=flag;$('images').click()}
+$('photo').onclick=()=>select(false)
+$('images').onchange=async e=>{
+ let files=Array.from(e.target.files);e.target.value=''
+ if(!files.length)return
+ if(files.length>8)return modal('<p>Elige hasta 8 fotos por vez.</p>')
+ const message=$('message')?.value.trim()||'Feliz Navidad'
+ modal('<p>Preparando tus fotos…</p>')
+ let pics=[]
+ try{
+  for(let f of files){
+   let src=URL.createObjectURL(f)
+   try{
+    let im=await decode(src),c=document.createElement('canvas'),k=Math.min(1,1280/Math.max(im.width,im.height))
+    c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height)
+    pics.push(c.toDataURL('image/jpeg',.84))
+   }finally{URL.revokeObjectURL(src)}
+  }
+  if(making)exportGift({mosaico:2,message,pics})
+  else{
+   let list=photos.concat(pics.map((url,i)=>({url,id:'p'+Date.now()+'-'+i,name:'Foto '+(photos.length+i+1),author:'Mi álbum'})))
+   await album('photos',list);photos=list;home();choose(list[list.length-pics.length])
+  }
+ }catch{modal('<p>No se pudieron guardar las fotos. Prueba con menos imágenes en formato JPG o PNG.</p>')}
 }
-board.onpointerdown=e=>{if(!e.isPrimary||!e.target.dataset.index)return;down=+e.target.dataset.index;board.setPointerCapture(e.pointerId)}
-board.onpointercancel=()=>down=null
-board.onpointerup=e=>{
- if(!e.isPrimary||down===null)return
- let from=down;down=null
- const target=document.elementFromPoint(e.clientX,e.clientY)?.dataset.index
- if(target===undefined)return
- if(+target!==from)selected=from
- tap(+target)
-}
-$('hint').onclick=()=>{
- const i=order.findIndex((v,j)=>v!==j)
- if(i<0)return finish(false)
- selected=order.indexOf(i);$('note').textContent='Lleva la pieza marcada a la fila '+(1+Math.floor(i/n))+', columna '+(i%n+1)+'.';draw()
-}
-$('ref').onclick=()=>openPanel('<h2>Imagen guía</h2><img id="preview" alt="Imagen completa" src="'+img+'">')
-$('menu').onclick=()=>{
- openPanel('<h2>Niveles</h2><p>Cada nivel nuevo te da 3 estrellas.</p><div id="levels"></div><button id="default">Jugar con las ilustraciones</button>'+(photo?'<button id="export">Guardar reto para compartir</button><p>El archivo HTML incluye la foto recortada. Quien lo reciba podrá verla y jugar en su navegador.</p>':''))
- names.forEach((s,i)=>{let b=document.createElement('button');b.disabled=i>wins;b.textContent=(i+1)+(i<wins?' ✓':'');b.onclick=()=>start(i);$('levels').append(b)})
- $('default').onclick=()=>{photo='';start(l)}
- if(photo)$('export').onclick=()=>{
- let html=document.documentElement.cloneNode(true)
- html.querySelector('script').textContent=document.querySelector('script').textContent.replace(/const embedded='[^']*'/,"const embedded='"+photo+"'")
- html.querySelectorAll('link').forEach(a=>a.remove());html.querySelector('#body').replaceChildren();html.querySelector('#board').replaceChildren();html.querySelector('dialog').removeAttribute('open')
- const file=new File(['<!doctype html>'+html.outerHTML],'Mosaico.html',{type:'text/html'})
- let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+function exportGift(data){
+ let text=JSON.stringify(data)
+ if(text.length>15000000)return modal('<p>El archivo es demasiado grande. Elige menos fotos.</p>')
+ modal('<h2>Tu regalo está preparado</h2><p>'+data.pics.length+' fotos. Envía el archivo y el enlace del juego. Para abrirlo, entra en Un regalo para ti y elige Abrir regalo.</p><button id="save" class="primary">Guardar regalo</button>')
+ $('save').onclick=()=>{
+  if(window.webkit?.messageHandlers?.regalo)return window.webkit.messageHandlers.regalo.postMessage(text)
+  if(window.Mosaico)return Mosaico.save(text)
+  const f=new File([text],'Regalo-Mosaico.json',{type:'application/json'})
+  const a=document.createElement('a');a.download=f.name;a.href=URL.createObjectURL(f);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
 }
-$('photo').onclick=()=>$('file').click()
-$('file').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;e.target.value=''
- const url=URL.createObjectURL(f)
- try{let p=new Image();p.src=url;await p.decode();let c=document.createElement('canvas');c.width=c.height=1080
- let w=p.naturalWidth,h=p.naturalHeight,s=Math.min(w,h)
- c.getContext('2d').drawImage(p,(w-s)/2,(h-s)/2,s,s,0,0,1080,1080)
- photo=c.toDataURL('image/jpeg',.9);start(l)
- }catch{$('note').textContent='No pude abrir esa foto. Prueba con un JPG o PNG.'}finally{URL.revokeObjectURL(url)}
+$('load').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return
+ try{
+  if(file.size>15100000)throw Error()
+  let data=JSON.parse(await file.text())
+  if(data.mosaico!==2||typeof data.message!=='string'||!Array.isArray(data.pics)||!data.pics.length||data.pics.length>8)throw Error()
+  let list=[]
+  for(let url of data.pics){
+   if(typeof url!=='string'||!/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(url))throw Error()
+   await decode(url)
+   let hash=0;for(let j=0;j<url.length;j++)hash=Math.imul(hash,31)+url.charCodeAt(j)|0
+   list.push({url,id:'g'+hash,name:'Recuerdo '+(list.length+1),author:'Para ti'})
+  }
+  const next={message:data.message.slice(0,600),pics:list}
+  if(gift&&!confirm('¿Reemplazar el regalo actual? Conserva el archivo anterior para volver a abrirlo.'))return
+  await album('gift',next);gift=next;gallery();letter()
+ }catch{modal('<p>No pude abrir el regalo. Elige un archivo de Mosaico válido y comprueba el espacio disponible.</p>')}
 }
-start(Math.min(wins,8))
-if(!embedded&&location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+$('credits').onclick=()=>modal('<h2>Obras del museo</h2><p>Reproducciones de dominio público de Wikimedia Commons.</p>'+works.map((w,i)=>'<p><a style="color:inherit" target="_blank" rel="noopener" href="'+sources[i]+'">'+w.name+' · '+w.author+'</a></p>').join(''))
+const draft=new URLSearchParams(location.hash.slice(1)).get('nota')
+if(draft){localStorage.draft=draft.slice(0,600);history.replaceState(null,'',location.pathname)}
+gallery()
+if(draft){giftMenu();$('make').click()}
+Promise.all([album('gift'),album('photos')]).then(([a,b])=>{gift=a;photos=b||[];gallery()}).catch(()=>toast('Almacenamiento local no disponible'))
+if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script></body></html>
