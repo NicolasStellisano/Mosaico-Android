@@ -1,29 +1,18 @@
 // Pantalla del modo Combinar: salón navideño, niveles, tablero animado y premios.
-// Usa de index.html: $, cue, toast, choose, navidad, fxOn.
+// Usa de mosaico.js: $, cue, toast, home, start, PISTAS, visto, navidad, fxOn, soundMenu y la billetera (save, store).
 ;(function(){
 'use strict'
 const {Game,levelSpec}=Motor
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // ---------- progreso ----------
-const fresh={level:1,stars:0,coins:300,tasks:0,streak:0,daily:'',seen:{},boost:{hammer:2,arrow:2,cannon:2,shuffle:2},pre:{v:1,bomb:1,ball:1}}
-let save
-try{save=Object.assign({},fresh,JSON.parse(localStorage.combina||'{}'))}catch{save={...fresh}}
+const fresh={boost:{hammer:2,arrow:2,cannon:2,shuffle:2},pre:{v:1,bomb:1,ball:1}}
 save.boost=Object.assign({},fresh.boost,save.boost);save.pre=Object.assign({},fresh.pre,save.pre)
-const store=()=>localStorage.combina=JSON.stringify(save)
 const spec=n=>{const s=levelSpec(n<=60?n:21+(n-21)%40);s.n=n;return s}
 
-// ---------- tareas del salón: 12 adornos y los recuerdos ----------
+// ---------- tareas del salón: se pagan con estrellas de los rompecabezas; los recuerdos se cuelgan solos ----------
 const DECOR=[['chimenea','Construir la chimenea'],['fuego','Encender el fuego'],['arbol','Traer el árbol'],['ventana','Abrir la ventana a la nieve'],['alfombra','Poner la alfombra'],['guirnalda','Colgar la guirnalda'],['adornos','Vestir el árbol'],['medias','Colgar las medias'],['luces','Enredar las luces'],['regalos','Dejar los regalos'],['gato','Invitar al gato'],['cima','Poner la estrella en la punta']]
-const TASKS=[]
-;(function(){
- const photos=navidad.pics.length
- let d=0,p=0
- while(d<DECOR.length||p<photos){
-  if(d<DECOR.length){TASKS.push({id:DECOR[d][0],name:DECOR[d][1],cost:2});d++}
-  if(p<photos&&(d%2===0||d>=DECOR.length)){TASKS.push({photo:p,name:'Colgar el recuerdo '+(p+1),cost:3});p++}
- }
-})()
+const TASKS=DECOR.map(([id,name],i)=>({id,name,cost:[2,3,4,5,6,7,8,10,12,14,16,18][i]}))
 
 // ---------- dibujo de piezas ----------
 const PAL=[['#ff7a6b','#d92b2b','#7d0f16'],['#fff09a','#ffc21f','#a96a00'],['#9df07c','#2fae3a','#0f5f22'],['#a8ecff','#2b9be8','#0e4a91'],['#e6adff','#a648d8','#541a7d']]
@@ -84,9 +73,6 @@ function pipo(mood){
 }
 
 // ---------- construcción de pantallas ----------
-const hero=document.createElement('button')
-hero.className='hero-play';hero.id='playHero'
-$('gift').after(hero)
 document.body.insertAdjacentHTML('beforeend',
  '<section id="room" class="screen" hidden><div class="bar"><button class="round" id="roomBack" aria-label="Volver">‹</button><span class="pill"><i>★</i><span id="rStars"></span></span><span class="pill"><i>●</i><span id="rCoins"></span></span><span class="pill" title="Racha de victorias"><i>♥</i><span id="rStreak"></span></span><button class="round" id="rSound" aria-label="Sonido">♫</button></div><div class="track"><i id="rTrack"></i></div><div id="scene"></div><div id="task"></div><div id="playbar"><button class="big" id="playLevel"></button></div></section>'+
  '<section id="match" class="screen" hidden><div class="bar"><button class="round" id="quit" aria-label="Salir">‹</button><span class="pill" id="lvl"></span><span class="pill"><i>✦</i><span id="score"></span></span><button class="round" id="mSound" aria-label="Sonido">♫</button></div><div id="hud"><div class="panel" id="movesBox"><small>JUGADAS</small><div id="movesLeft"></div></div><div class="panel" id="goals"></div><div id="pipo"></div></div><div id="arena"><canvas id="board"></canvas><div id="banner"></div></div><div id="boosts"></div></section>'+
@@ -130,16 +116,14 @@ function sceneSvg(){
  return s+'</svg>'
 }
 function refreshScene(newest){
- const have=new Set(TASKS.slice(0,save.tasks).map(t=>t.id||'p'+t.photo))
+ const have=new Set(TASKS.slice(0,save.tasks).map(t=>t.id))
+ navidad.pics.forEach((p,i)=>{if(visto(p))have.add('p'+i)})
  $('scene').querySelectorAll('[data-d]').forEach(g=>{
   g.classList.toggle('on',have.has(g.dataset.d))
   g.classList.toggle('new',newest===g.dataset.d)
   const t=TASKS[save.tasks]
-  g.classList.toggle('next',!!t&&g.dataset.d===(t.id||'p'+t.photo))
+  g.classList.toggle('next',!!t&&g.dataset.d===(t.id))
  })
-}
-function refreshHero(){
- hero.innerHTML=pipo('happy')+'<div><small>NUEVO</small><h2>Combinar</h2><span>Nivel '+save.level+' · decora nuestra Navidad</span></div><span class="go">Jugar</span>'
 }
 function room(newest){
  ;['home','game','match'].forEach(id=>$(id).hidden=true);$('room').hidden=false;closeDialog()
@@ -151,36 +135,33 @@ function room(newest){
  $('rStars').textContent=save.stars;$('rCoins').textContent=save.coins;$('rStreak').textContent=save.streak
  $('rTrack').style.width=100*save.tasks/TASKS.length+'%'
  const t=TASKS[save.tasks]
- $('task').innerHTML=t?'<div><b></b>'+(save.stars>=t.cost?'Ya tienes las estrellas':'Gana niveles para juntar estrellas')+'</div><button class="big alt" id="doTask">★ '+t.cost+'</button>':'<div><b>El salón está completo</b>Sigue jugando: los niveles no terminan.</div>'
+ $('task').innerHTML=t?'<div><b></b>'+(save.stars>=t.cost?'Ya tienes las estrellas':'Arma rompecabezas para juntar estrellas')+'</div><button class="big alt" id="doTask">★ '+t.cost+'</button>':'<div><b>El salón está completo</b>Quedó precioso.</div>'
  if(t){
   $('task').querySelector('b').textContent=t.name
   $('doTask').onclick=()=>{
-   if(save.stars<t.cost)return toast('Te faltan '+(t.cost-save.stars)+' estrellas. ¡A jugar!')
+   if(save.stars<t.cost)return toast('Te faltan '+(t.cost-save.stars)+' estrellas: arma rompecabezas')
    save.stars-=t.cost;save.tasks++;store();cue([72,76,79,84])
-   room(t.id||'p'+t.photo)
-   if(t.photo!==undefined)setTimeout(()=>showPhoto(t.photo,true),900)
-   else if(save.tasks%5===0)setTimeout(()=>chest('¡Cofre del salón!'),900)
+   room(t.id)
+   if(save.tasks%5===0)setTimeout(()=>chest('¡Cofre del salón!'),900)
   }
  }
  const s=spec(save.level),b=$('playLevel')
  b.className='big'+(s.superHard?' super':s.hard?' hard':'')
- b.textContent='Nivel '+save.level+(s.superHard?' · Súper difícil':s.hard?' · Difícil':'')
- const today=new Date().toDateString()
- if(save.daily!==today&&save.level>1){save.daily=today;store();chest('El regalo de hoy')}
+ b.textContent='Jugar con Pipo: nivel '+save.level+(s.superHard?' · Súper difícil':s.hard?' · Difícil':'')
 }
-function showPhoto(i,isNew){
+function showPhoto(i){
  const item=navidad.pics[i]
- dialog('<small>'+(isNew?'¡NUEVO RECUERDO!':'NUESTRO RECUERDO')+'</small><h2></h2><img id="memo" alt=""><button class="big" id="ok">Seguir</button><button class="link" id="jig">Armarlo como rompecabezas</button>',{
+ dialog('<h2></h2><img id="memo" alt=""><button class="big" id="ok">Seguir</button><button class="link" id="jig">Volver a armarlo</button>',{
   ok:closeDialog,
-  jig:()=>{closeDialog();$('room').hidden=true;$('home').hidden=false;choose(item)}
+  jig:()=>{closeDialog();start(PISTAS.recuerdos.filter(l=>l.item===item&&medals[l.key]).pop()||PISTAS.recuerdos[i])}
  })
- card.querySelector('h2').textContent=item.name;$('memo').src=item.url
+ card.querySelector('h2').textContent=item.name;Object.assign($('memo').style,{aspectRatio:item.r,objectFit:'cover',objectPosition:'50% '+(item.foco??50)+'%'});$('memo').src=item.url
 }
 function chest(title){
  const kinds=['hammer','arrow','cannon','shuffle'],pres=['v','bomb','ball']
  const k=kinds[Math.floor(Math.random()*4)],p=pres[Math.floor(Math.random()*3)],coins=50+10*Math.floor(Math.random()*8)
  save.boost[k]++;save.pre[p]++;save.coins+=coins;store();cue([67,72,76,79])
- dialog('<small>PREMIO</small><h2>'+title+'</h2><div id="loot"></div><button class="big" id="ok">¡Gracias!</button>',{ok:()=>{closeDialog();room()}})
+ dialog('<h2>'+title+'</h2><div id="loot"></div><button class="big" id="ok">¡Gracias!</button>',{ok:()=>{closeDialog();room()}})
  const loot=chips([['c1',coins+' monedas'],[k,'+1'],[p,'+1']]);$('loot').append(loot)
 }
 
@@ -469,19 +450,20 @@ async function win(){
  busy=true;banner('¡Nivel superado!');$('pipo').innerHTML=pipo('happy');cue([67,71,74,79,83])
  // se guarda antes de la fiesta final para no perder la victoria si se cierra la app
  const coins=20+left*4+(game.spec.superHard?80:game.spec.hard?40:0)
- save.level++;save.stars++;save.streak++;save.coins+=coins;store()
+ save.level++;save.streak++;save.coins+=coins
+ const ayuda=['pista','iman','fantasma'][Math.floor(Math.random()*3)];save.aid[ayuda]++;store()
  await wait(900);if(my!==token)return
  if(left>0){await play(game.party());if(my!==token)return;busy=true}
  await wait(500);if(my!==token)return
- const done=save.level-1,t=TASKS[save.tasks]
- dialog(pipo('happy')+'<div class="starwin">★</div><h2>¡Lo lograste!</h2><p>+1 estrella · +'+coins+' monedas'+(first<=game.spec.moves/2?'<br>Con media tanda de sobra. Impecable.':'')+'</p><button class="big" id="next">'+(t&&save.stars>=t.cost?'Decorar el salón':'Nivel '+save.level)+'</button><button class="link" id="home2">Ir al salón</button>',{
-  next:()=>{const go=!(t&&save.stars>=t.cost);leave();if(done%5===0)return chest('¡Cofre del nivel '+done+'!');if(go)preLevel()},
+ const done=save.level-1
+ dialog(pipo('happy')+'<h2>¡Lo lograste!</h2><p>+'+coins+' monedas y +1 '+AYUDAS[ayuda][1]+' para tus rompecabezas'+(first<=game.spec.moves/2?'<br>Con media tanda de sobra. Impecable.':'')+'</p><button class="big" id="next">'+'Nivel '+save.level+'</button><button class="link" id="home2">Ir al salón</button>',{
+  next:()=>{leave();if(done%5===0)return chest('¡Cofre del nivel '+done+'!');preLevel()},
   home2:()=>{leave();if(done%5===0)chest('¡Cofre del nivel '+done+'!')}
  })
 }
 function outOfMoves(){
  const cost=100*(extraBuys+1),left=game.goals.filter(g=>g.left>0)
- dialog(pipo('sad')+'<small>SIN JUGADAS</small><h2>¡Por tan poco!</h2><p>Te faltó:</p><div id="miss"></div><button class="big alt" id="more5">+5 jugadas · '+cost+' ●</button><p>Tienes '+save.coins+' monedas</p><button class="link" id="give">Dejarlo (se corta la racha)</button>',{
+ dialog(pipo('sad')+'<h2>¡Por tan poco!</h2><p>Te faltó:</p><div id="miss"></div><button class="big alt" id="more5">+5 jugadas · '+cost+' ●</button><p>Tienes '+save.coins+' monedas</p><button class="link" id="give">Dejarlo (se corta la racha)</button>',{
   more5:()=>{
    if(save.coins<cost)return toast('No te alcanzan las monedas')
    save.coins-=cost;extraBuys++;game.moves+=5;store();closeDialog();busy=false;$('pipo').innerHTML=pipo();hud();idle=performance.now()
@@ -502,10 +484,8 @@ $('quit').onclick=()=>{
  dialog(pipo('sad')+'<h2>¿Salir del nivel?</h2><p>Perderás la racha de '+save.streak+'.</p><button class="big" id="stay">Seguir jugando</button><button class="link" id="out">Salir</button>',{stay:closeDialog,out:()=>{save.streak=0;store();leave()}})
 }
 $('playLevel').onclick=preLevel
-$('roomBack').onclick=()=>{$('room').hidden=true;closeDialog();refreshHero();home()}
-$('rSound').onclick=$('mSound').onclick=()=>$('sound').click()
-hero.onclick=()=>room()
-refreshHero()
+$('roomBack').onclick=()=>{$('room').hidden=true;closeDialog();home()}
+$('rSound').onclick=$('mSound').onclick=()=>soundMenu()
 // para las pruebas automáticas
 window.Combinar={get game(){return game},get busy(){return busy},get save(){return save},turn,room,preLevel,tasks:TASKS,cellCenter:i=>{const r=board.getBoundingClientRect();return[r.left+cx(i),r.top+cy(i)]}}
 })()

@@ -1,1 +1,1 @@
-{"name":"Mosaico · Rompecabezas","short_name":"Mosaico","display":"standalone","start_url":"./","background_color":"#102e30","theme_color":"#102e30","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"Mosaico · Rompecabezas","short_name":"Mosaico","display_override":["fullscreen","standalone"],"display":"standalone","start_url":"./","background_color":"#7f111c","theme_color":"#7f111c","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
